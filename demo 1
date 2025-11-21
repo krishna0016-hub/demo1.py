@@ -1,0 +1,53 @@
+import smtplib
+from email.message import EmailMessage
+from fpdf import FPDF
+
+# ---------- Generate your Power BI 14-Day Guide ----------
+pdf = FPDF()
+pdf.add_page()
+pdf.set_font("Arial", "B", 16)
+pdf.cell(0, 10, "Power BI 14-Day Designed Learning Guide", ln=True, align="C")
+pdf.set_font("Arial", "", 12)
+content = """
+Day 1 - Introduction to Power BI
+Goal: Understand Power BI overview & components.
+Power BI helps visualize and analyze data.
+Components: Power BI Desktop, Service, Mobile, Gateway.
+
+Day 2 - Installation & Setup
+Goal: Install Power BI and load sample data.
+Steps:
+1. Download Power BI Desktop.
+2. Load Excel or CSV file.
+3. Explore Fields and Visualizations panes.
+
+Day 3 - Connecting to Data Sources
+Goal: Connect to Excel, CSV, and Web.
+Example:
+Home -> Get Data -> Excel -> Load
+Import vs DirectQuery:
+- Import: Data stored in Power BI.
+- DirectQuery: Data queried live.
+"""
+pdf.multi_cell(0, 8, content)
+pdf_file = "PowerBI_14Day_Guide.pdf"
+pdf.output(pdf_file)
+
+# ---------- Email the file ----------
+sender_email = "your_gmail@gmail.com"      # <-- replace with your Gmail
+sender_password = "your_app_password"      # <-- NOT your Gmail password! see below
+receiver_email = "your_gmail@gmail.com"    # <-- or any email you want
+
+msg = EmailMessage()
+msg["Subject"] = "Power BI 14-Day Designed Guide"
+msg["From"] = sender_email
+msg["To"] = receiver_email
+msg.set_content("Attached is your Power BI 14-Day Designed Learning Guide (PDF).")
+with open(pdf_file, "rb") as f:
+    msg.add_attachment(f.read(), maintype="application", subtype="pdf", filename=pdf_file)
+
+with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+    smtp.login(sender_email, sender_password)
+    smtp.send_message(msg)
+
+print("✅ Email sent successfully!")
